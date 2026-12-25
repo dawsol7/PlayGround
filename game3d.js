@@ -243,16 +243,86 @@
   const homeName = document.querySelector('#homeName');
   const awayName = document.querySelector('#awayName');
 
-  const leagueRows = [
-    ['Lech Poznań', 58], ['Legia Warszawa', 55], ['Raków Częstochowa', 52], ['Jagiellonia Białystok', 50],
-    ['Pogoń Szczecin', 46], ['Widzew Łódź', 43], ['Cracovia', 40], ['Górnik Zabrze', 38],
-    ['Śląsk Wrocław', 36], ['Piast Gliwice', 34], ['Motor Lublin', 32], ['Radomiak Radom', 30],
-    ['Korona Kielce', 28], ['Zagłębie Lubin', 26], ['GKS Katowice', 24], ['Bruk-Bet Termalica', 22],
-    ['Lechia Gdańsk', 20], ['Wisła Płock', 18]
-  ];
+  const leagueRows = teams.map(team => ({ name: team.name, points: 0, played: 0, won: 0, drawn: 0, lost: 0, gf: 0, ga: 0 }));
+
+  // Full double round-robin: 18 teams, 34 rounds and 306 fixtures.
+  const calendar = [];
+  const circle = teams.map((_, i) => i);
+  for (let round = 0; round < 17; round++) {
+    const fixtures = [];
+    for (let i = 0; i < 9; i++) {
+      let home = circle[i];
+      let away = circle[17 - i];
+      if (round % 2 === 1) [home, away] = [away, home];
+      fixtures.push([home, away]);
+    }
+    calendar.push(fixtures);
+    circle.splice(1, 0, circle.pop());
+  }
+  for (let round = 0; round < 17; round++) {
+    calendar.push(calendar[round].map(([home, away]) => [away, home]));
+  }
+  const fixtureResults = new Map();
+  let currentRound = 0;
+  let currentFixture = 0;
+
+  const calendarGrid = document.querySelector('#calendarGrid');
+  function fixtureKey(round, fixture) { return `${round}-${fixture}`; }
+
+  function renderCalendar() {
+    const selectedMatches = [];
+    for (let round = 0; round < calendar.length; round++) {
+      for (let fixture = 0; fixture < calendar[round].length; fixture++) {
+        const [home, away] = calendar[round][fixture];
+        if (home === selectedTeam || away === selectedTeam) {
+          const result = fixtureResults.get(fixtureKey(round, fixture));
+          selectedMatches.push({ round, fixture, home, away, result });
+        }
+      }
+    }
+    calendarGrid.innerHTML = selectedMatches.map(match => {
+      const active = match.round === currentRound && match.fixture === currentFixture;
+      const score = match.result ? `${match.result[0]} : ${match.result[1]}` : 'vs';
+      return `<button class="fixture ${active ? 'active' : ''} ${match.result ? 'played' : ''}" data-round="${match.round}" data-fixture="${match.fixture}">
+        <span>K${match.round + 1}</span><strong>${teams[match.home].short}</strong><b>${score}</b><strong>${teams[match.away].short}</strong>
+      </button>`;
+    }).join('');
+  }
+
+  function refreshLeagueTable() {
+    const sorted = [...leagueRows].sort((a, b) => b.points - a.points || (b.gf - b.ga) - (a.gf - a.ga) || b.gf - a.gf || a.name.localeCompare(b.name, 'pl'));
+    leagueTable.innerHTML = '<thead><tr><th>#</th><th>Drużyna</th><th>M</th><th>Z-R-P</th><th>PKT</th></tr></thead><tbody>' +
+      sorted.map((row, i) => `<tr><td>${i + 1}</td><td>${row.name}</td><td>${row.played}</td><td>${row.won}-${row.drawn}-${row.lost}</td><td>${row.points}</td></tr>`).join('') + '</tbody>';
+  }
+
+  function selectFixture(round, fixture) {
+    if (round < 0 || round >= calendar.length) return;
+    const pair = calendar[round][fixture];
+    if (!pair) return;
+    currentRound = round;
+    currentFixture = fixture;
+    awayTeam = pair[0] === selectedTeam ? pair[1] : pair[0];
+    applyTeamSelection();
+    renderCalendar();
+  }
+
+  function findNextFixture() {
+    for (let round = currentRound; round < calendar.length; round++) {
+      for (let fixture = 0; fixture < calendar[round].length; fixture++) {
+        if (round === currentRound && fixture <= currentFixture) continue;
+        const [home, away] = calendar[round][fixture];
+        if (home === selectedTeam || away === selectedTeam) return [round, fixture];
+      }
+    }
+    return [calendar.length - 1, calendar[calendar.length - 1].length - 1];
+  }
 
   function applyTeamSelection() {
-    while (awayTeam === selectedTeam) awayTeam = (awayTeam + 1) % teams.length;
+    if (awayTeam === selectedTeam) awayTeam = (awayTeam + 1) % teams.length;
+    const pair = calendar[currentRound]?.[currentFixture];
+    if (pair && (pair[0] === selectedTeam || pair[1] === selectedTeam)) {
+      awayTeam = pair[0] === selectedTeam ? pair[1] : pair[0];
+    }
     homeName.textContent = teams[selectedTeam].short;
     awayName.textContent = teams[awayTeam].short;
     for (const p of players) {
@@ -278,8 +348,26 @@
     selectedTeam = Number(button.dataset.team);
     teamGrid.querySelectorAll('.team').forEach(b => b.classList.remove('selected'));
     button.classList.add('selected');
+    for (let round = 0; round < calendar.length; round++) {
+      const fixtureIndex = calendar[round].findIndex(([home, away]) => home === selectedTeam || away === selectedTeam);
+      if (fixtureIndex >= 0) {
+        currentRound = round;
+        currentFixture = fixtureIndex;
+        break;
+      }
+    }
     applyTeamSelection();
+    renderCalendar();
   });
+
+  calendarGrid.addEventListener('click', e => {
+    const button = e.target.closest('[data-round]');
+    if (!button) return;
+    selectFixture(Number(button.dataset.round), Number(button.dataset.fixture));
+  });
+
+  refreshLeagueTable();
+  renderCalendar();
 
   document.querySelector('#leagueBtn').addEventListener('click', () => {
     document.querySelector('.league-panel').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
@@ -312,7 +400,36 @@
   joy.addEventListener('pointerup', joyEnd);
   joy.addEventListener('pointercancel', joyEnd);
 
+  function saveFixtureResult() {
+    const key = fixtureKey(currentRound, currentFixture);
+    if (fixtureResults.has(key)) return;
+    const [homeIndex, awayIndex] = calendar[currentRound][currentFixture];
+    const homeRow = leagueRows[homeIndex];
+    const awayRow = leagueRows[awayIndex];
+    const homeGoals = homeIndex === selectedTeam ? state.scores[0] : state.scores[1];
+    const awayGoals = awayIndex === selectedTeam ? state.scores[0] : state.scores[1];
+    fixtureResults.set(key, [homeGoals, awayGoals]);
+    homeRow.played++; awayRow.played++;
+    homeRow.gf += homeGoals; homeRow.ga += awayGoals;
+    awayRow.gf += awayGoals; awayRow.ga += homeGoals;
+    if (homeGoals > awayGoals) {
+      homeRow.won++; awayRow.lost++; homeRow.points += 3;
+    } else if (awayGoals > homeGoals) {
+      awayRow.won++; homeRow.lost++; awayRow.points += 3;
+    } else {
+      homeRow.drawn++; awayRow.drawn++; homeRow.points++; awayRow.points++;
+    }
+    refreshLeagueTable();
+    renderCalendar();
+  }
+
   document.querySelector('#start').addEventListener('click', () => {
+    if (menu.classList.contains('hidden')) {
+      const next = findNextFixture();
+      selectFixture(next[0], next[1]);
+      state.scores = [0, 0];
+      scoreEls[0].textContent = '0'; scoreEls[1].textContent = '0';
+    }
     menu.classList.add('hidden');
     state.started = true;
     resetPositions();
@@ -320,8 +437,12 @@
 
   addEventListener('keydown', e => {
     if (e.key === 'Escape') {
+      const opening = menu.classList.contains('hidden');
       menu.classList.toggle('hidden');
-      if (!menu.classList.contains('hidden')) state.started = false;
+      if (!menu.classList.contains('hidden')) {
+        state.started = false;
+        if (opening) saveFixtureResult();
+      }
     }
   });
   document.querySelector('#shoot').addEventListener('pointerdown', e => { e.preventDefault(); shoot(); });
