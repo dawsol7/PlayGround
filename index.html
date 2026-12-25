@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Ekstraklasa Clash</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#07130d;font-family:Arial,Helvetica,sans-serif;color:white;touch-action:none}canvas{display:block;width:100%;height:100%}.ui{position:absolute;inset:0;pointer-events:none}.score{position:absolute;top:18px;left:50%;transform:translateX(-50%);display:flex;gap:12px;align-items:center;background:rgba(5,18,12,.88);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:8px 15px;font-weight:900;box-shadow:0 8px 30px rgba(0,0,0,.25);white-space:nowrap}.team{font-size:13px}.num{font-size:21px}.time{font-size:13px;color:#e7eeea}.meter{position:absolute;bottom:20px;left:50%;transform:translateX(-50%);width:190px;height:7px;background:rgba(0,0,0,.45);border-radius:10px;overflow:hidden}.meter i{display:block;height:100%;width:0;background:#e9f33d}.titlecard{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(135deg,rgba(3,17,10,.45),rgba(3,17,10,.75));transition:.25s}.titlecard.hidden{opacity:0;pointer-events:none}.crest{width:88px;height:88px;border:3px solid #fff;border-radius:50%;background:linear-gradient(135deg,#b70025 0 48%,#fff 49% 58%,#c50d2d 59%);box-shadow:0 15px 50px rgba(0,0,0,.4);display:grid;place-items:center;font-size:38px}.titlecard h1{font-size:clamp(38px,7vw,78px);letter-spacing:-3px;margin:20px 0 4px}.titlecard p{margin:0 0 24px;color:#bfcfc5}.start{pointer-events:auto;border:0;border-radius:999px;background:#e9f33d;color:#122314;padding:15px 28px;font-weight:900;font-size:16px;cursor:pointer}.controls{position:absolute;left:18px;bottom:18px;font-size:12px;line-height:1.7;color:#dce6df;background:rgba(4,16,9,.72);padding:8px 12px;border-radius:10px}.mobile{display:none;position:absolute;right:18px;bottom:18px;pointer-events:auto}.mobile button{width:68px;height:68px;border-radius:50%;border:2px solid rgba(255,255,255,.7);background:rgba(7,23,13,.72);color:white;font-size:22px;font-weight:900}@media(max-width:800px){.controls{display:none}.mobile{display:block}.score{top:10px}.team{font-size:10px}.meter{bottom:105px}.titlecard h1{letter-spacing:-2px}}
+</style>
+</head><body>
+<canvas id="c"></canvas>
+<div class="ui">
+<div class="score"><span class="team" id="leftName">LECH</span><span class="num" id="leftScore">0</span><span class="time" id="time">00:00</span><span class="num" id="rightScore">0</span><span class="team" id="rightName">LEGIA</span></div>
+<div class="meter"><i id="power"></i></div><div class="controls">WASD / ARROWS — MOVE &nbsp;·&nbsp; SPACE — SHOOT / PASS</div>
+<div class="mobile"><button id="kick">●</button></div>
+<div class="titlecard" id="card"><div class="crest">⚽</div><h1>EKSTRAKLASA</h1><p>LECH POZNAŃ  vs  LEGIA WARSAW</p><button class="start" id="start">START MATCH</button></div>
+</div>
+<script>
+(()=>{const canvas=document.getElementById('c'),ctx=canvas.getContext('2d');let W,H,scale;
+let last=performance.now();
+const keys={},player={x:0,y:1,r:16,vx:0,vy:0,homeX:-180,homeY:0},ai={x:0,y:0,r:16,vx:0,vy:0},ball={x:0,y:0,vx:0,vy:0,r:8},scores=[0,0],kickHeld=false,started=false,matchTime=0,kickCharge=0;
+function resize(){W=innerWidth;H=innerHeight;canvas.width=W*devicePixelRatio;canvas.height=H*devicePixelRatio;ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);scale=Math.min(W/1100,H/650)}resize();addEventListener('resize',resize);
+addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.code==='Space')e.preventDefault()});addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false});
+const kickButton=document.getElementById('kick');kickButton.addPointerCapture?.(1);function down(e){e.prevent();kickHeld=true}function up(e){e.prevent();kickHeld=false;kick()}kickButton.addEventListener('pointerdown',down);kickButton.addEventListener('pointerup',up);
+document.getElementById('start').onclick=()=>{document.getElementById('card').classList.add('hidden');started=true;reset();};
+function reset(){ball.x=0;ball.y=0;ball.vx=0;ball.vy=0;player.x=-180;player.y=0;ai.x=180;ai.y=0}
+function kick(){if(!started)return;let dx=ball.x-player.x,dy=ball.y-player.y,d=Math.hypot(dx,dy);if(d<70){let power=.55+Math.min(kickCharge,1)*1.15;ball.vx=(dx/d||1)*12*power+(player.vx*.25);ball.vy=(dy/d||0)*12*power+(player.vy*.25)}}
+function update(dt){if(!started)return;matchTime+=dt;if((matchTime%90)<dt){} // match clock is 90 seconds
+let ix=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),iy=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0),len=Math.hypot(ix,iy)||1;player.vx=ix/len*240*dt;player.vy=iy/len*240*dt;player.x+=player.vx;player.y+=player.vy;
+if(keys[' ' ]||kickHeld)kickCharge=Math.min(1,kickCharge+dt*1.5);else{if(kickCharge>.02)kick();kickCharge=0}document.getElementById('power').style.width=(kickCharge*100)+'%';
+// AI chases ball and goalkeeper-style recovery
+let adx=ball.x-ai.x,ady=ball.y-ai.y,ad=Math.hypot(adx,ady)||1;let speed=150*dt;if(ad>24){ai.x+=adx/ad*speed;ai.y+=ady/ad*speed}else{ball.vx+=adx/ad*240*dt;ball.vy+=ady/ad*240*dt}
+// players stay in bounds
+const pw=W/scale/2,ph=H/scale/2;const fieldX=500,fieldY=300;for(const p of [player,ai]){p.x=Math.max(-fieldX+22,Math.min(fieldX-22,p.x));p.y=Math.max(-fieldY+22,Math.min(fieldY-22,p.y))}
+ball.vx*=.992;ball.vy*=.992;ball.x+=ball.vx*dt*60;ball.y+=ball.vy*dt*60;if(Math.hypot(ball.x-player.x,ball.y-player.y)<player.r+ball.r){let a=Math.atan2(ball.y-player.y,ball.x-player.x);ball.vx+=Math.cos(a)*25*dt*60;ball.vy+=Math.sin(a)*25*dt*60}if(Math.hypot(ball.x-ai.x,ball.y-ai.y)<ai.r+ball.r){let a=Math.atan2(ball.y-ai.y,ball.x-ai.x);ball.vx+=Math.cos(a)*45*dt*60;ball.vy+=Math.sin(a)*45*dt*60}
+if(ball.y<-fieldY+ball.r||ball.y>fieldY-ball.r){ball.y=ball.y<0?-fieldY+ball.r:fieldY-ball.r;ball.vy*=-.75}if(ball.x<-fieldX+ball.r||ball.x>fieldX-ball.r){if(ball.y>-72&&ball.y<72){scores[ball.x>0?0:1]++;updateScore();reset()}else{ball.x=ball.x<0?-fieldX+ball.r:fieldX-ball.r;ball.vx*=-.75}}
+}
+function updateScore(){document.getElementById('leftScore').textContent=scores[0];document.getElementById('rightScore').textContent=scores[1]}
+function draw(){ctx.clearRect(0,0,W,H);ctx.save();ctx.translate(W/2,H/2);ctx.scale(scale,scale);
+// stadium
+ctx.fillStyle='#07140d';ctx.fillRect(-W/scale/2,-H/scale/2,W/scale,H/scale);ctx.fillStyle='#176b3a';ctx.fillRect(-500,-300,1000,600);ctx.strokeStyle='rgba(255,255,255,.38)';ctx.lineWidth=3;
+for(let y=-300;y<300;y+=50){ctx.fillStyle=(Math.round((y+300)/50)%2?'#1c7542':'#1a6e3e');ctx.fillRect(-500,y,1000,50)}
+ctx.strokeRect(-500,-300,1000,600);ctx.beginPath();ctx.moveTo(0,-300);ctx.lineTo(0,300);ctx.stroke();ctx.beginPath();ctx.arc(0,0,75,0,Math.PI*2);ctx.stroke();ctx.fillStyle='rgba(255,255,255,.85)';ctx.beginPath();ctx.arc(0,0,4,0,7);ctx.fill();ctx.strokeRect(-500,-72,110,144);ctx.strokeRect(390,-72,110,144);ctx.strokeRect(-500,-170,40,340);ctx.strokeRect(460,-170,40,340);
+// goals
+ctx.fillStyle='rgba(230,240,235,.18)';ctx.fillRect(-514,-72,14,144);ctx.fillRect(500,-72,14,144);ctx.strokeStyle='#fff';ctx.strokeRect(-514,-72,14,144);ctx.strokeRect(500,-72,14,144);
+// shadows
+ctx.fillStyle='rgba(0,0,0,.22)';ctx.beginPath();ctx.ellipse(player.x+3,player.y+10,18,7,0,0,7);ctx.fill();ctx.beginPath();ctx.ellipse(ai.x+3,ai.y+10,18,7,0,0,7);ctx.fill();ctx.beginPath();ctx.ellipse(ball.x+3,ball.y+5,9,4,0,0,7);ctx.fill();
+// players
+ctx.fillStyle='#eef1ed';ctx.beginPath();ctx.arc(player.x,player.y,player.r,0,7);ctx.fill();ctx.fillStyle='#082c9a';ctx.beginPath();ctx.arc(player.x,player.y,11,0,7);ctx.fill();ctx.fillStyle='#fff';ctx.font='bold 11px Arial';ctx.textAlign='center';ctx.fillText('9',player.x,player.y+4);ctx.fillStyle='#c80e32';ctx.beginPath();ctx.arc(ai.x,ai.y,ai.r,0,7);ctx.fill();ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(ai.x,ai.y,11,0,7);ctx.fill();ctx.fillStyle='#b20d27';ctx.fillText('10',ai.x,ai.y+4);
+// ball
+ctx.fillStyle='#f7faf7';ctx.beginPath();ctx.arc(ball.x,ball.y,ball.r,0,7);ctx.fill();ctx.fillStyle='#151515';ctx.beginPath();ctx.arc(ball.x,ball.y,3,0,7);ctx.fill();ctx.restore();
+}
+function frame(now){let dt=Math.min(.032,(now-last)/1000);last=now;update(dt);draw();let elapsed=Math.floor(matchTime);document.getElementById('time').textContent=String(Math.floor(elapsed/60)).padStart(2,'0')+':'+String(elapsed%60).padStart(2,'0');requestAnimationFrame(frame)}reset();requestAnimationFrame(frame);
+})();
+</script></body></html>
