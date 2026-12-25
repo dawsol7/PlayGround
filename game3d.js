@@ -149,26 +149,60 @@
     boot: new THREE.CapsuleGeometry(0.13, 0.18, 5, 8),
     nose: new THREE.ConeGeometry(0.035, 0.08, 8)
   };
-  const teams = [
-    { name: 'Lech Poznań', short: 'LECH', shirt: '#0752c8', shorts: '#102e65', socks: '#e9f4ff' },
-    { name: 'Legia Warszawa', short: 'LEGIA', shirt: '#c52d37', shorts: '#252b3a', socks: '#c52d37' },
-    { name: 'Raków Częstochowa', short: 'RAKÓW', shirt: '#c91d35', shorts: '#c91d35', socks: '#c91d35' },
-    { name: 'Jagiellonia Białystok', short: 'JAGIELLONIA', shirt: '#d9b53a', shorts: '#b51f25', socks: '#d9b53a' },
-    { name: 'Cracovia', short: 'CRACOVIA', shirt: '#c51d2d', shorts: '#f1eee5', socks: '#c51d2d' },
-    { name: 'Widzew Łódź', short: 'WIDZEW', shirt: '#d42b2b', shorts: '#d42b2b', socks: '#d42b2b' },
-    { name: 'Górnik Zabrze', short: 'GÓRNIK', shirt: '#d9dddf', shorts: '#1d2a32', socks: '#d9dddf' },
-    { name: 'Pogoń Szczecin', short: 'POGOŃ', shirt: '#184d8f', shorts: '#7e1831', socks: '#184d8f' },
-    { name: 'Śląsk Wrocław', short: 'ŚLĄSK', shirt: '#176a3d', shorts: '#176a3d', socks: '#176a3d' },
-    { name: 'Piast Gliwice', short: 'PIAST', shirt: '#244e96', shorts: '#244e96', socks: '#244e96' },
-    { name: 'Motor Lublin', short: 'MOTOR', shirt: '#d7b340', shorts: '#f5eee1', socks: '#d7b340' },
-    { name: 'Radomiak Radom', short: 'RADOMIAK', shirt: '#1e8f63', shorts: '#1e8f63', socks: '#1e8f63' },
-    { name: 'Korona Kielce', short: 'KORONA', shirt: '#d6a532', shorts: '#7f1f25', socks: '#d6a532' },
-    { name: 'Zagłębie Lubin', short: 'ZAGŁĘBIE', shirt: '#d64b32', shorts: '#f1f1ea', socks: '#d64b32' },
-    { name: 'GKS Katowice', short: 'GKS', shirt: '#d9bf36', shorts: '#1b5e36', socks: '#d9bf36' },
-    { name: 'Bruk-Bet Termalica', short: 'TERMALICA', shirt: '#ed8a24', shorts: '#ed8a24', socks: '#ed8a24' },
-    { name: 'Lechia Gdańsk', short: 'LECHIA', shirt: '#f1f0e8', shorts: '#1c8b55', socks: '#f1f0e8' },
-    { name: 'Wisła Płock', short: 'WISŁA', shirt: '#f1f1ea', shorts: '#23518d', socks: '#23518d' }
-  ];
+  const leagues = {
+    ekstraklasa: {
+      name: 'PKO Ekstraklasa',
+      shortName: 'EKSTRAKLASA',
+      teams: [
+        { name: 'Lech Poznań', short: 'LECH', shirt: '#0752c8', shorts: '#102e65', socks: '#e9f4ff' },
+        { name: 'Legia Warszawa', short: 'LEGIA', shirt: '#c52d37', shorts: '#252b3a', socks: '#c52d37' },
+        { name: 'Raków Częstochowa', short: 'RAKÓW', shirt: '#c91d35', shorts: '#c91d35', socks: '#c91d35' },
+        { name: 'Jagiellonia Białystok', short: 'JAGIELLONIA', shirt: '#d9b53a', shorts: '#b51f25', socks: '#d9b53a' },
+        { name: 'Cracovia', short: 'CRACOVIA', shirt: '#c51d2d', shorts: '#f1eee5', socks: '#c51d2d' },
+        { name: 'Widzew Łódź', short: 'WIDZEW', shirt: '#d42b2b', shorts: '#d42b2b', socks: '#d42b2b' },
+        { name: 'Górnik Zabrze', short: 'GÓRNIK', shirt: '#d9dddf', shorts: '#1d2a32', socks: '#d9dddf' },
+        { name: 'Pogoń Szczecin', short: 'POGOŃ', shirt: '#184d8f', shorts: '#7e1831', socks: '#184d8f' },
+        { name: 'Śląsk Wrocław', short: 'ŚLĄSK', shirt: '#176a3d', shorts: '#176a3d', socks: '#176a3d' },
+        { name: 'Piast Gliwice', short: 'PIAST', shirt: '#244e96', shorts: '#244e96', socks: '#244e96' },
+        { name: 'Motor Lublin', short: 'MOTOR', shirt: '#d7b340', shorts: '#f5eee1', socks: '#d7b340' },
+        { name: 'Radomiak Radom', short: 'RADOMIAK', shirt: '#1e8f63', shorts: '#1e8f63', socks: '#1e8f63' },
+        { name: 'Korona Kielce', short: 'KORONA', shirt: '#d6a532', shorts: '#7f1f25', socks: '#d6a532' },
+        { name: 'Zagłębie Lubin', short: 'ZAGŁĘBIE', shirt: '#d64b32', shorts: '#f1f1ea', socks: '#d64b32' },
+        { name: 'GKS Katowice', short: 'GKS', shirt: '#d9bf36', shorts: '#1b5e36', socks: '#d9bf36' },
+        { name: 'Bruk-Bet Termalica', short: 'TERMALICA', shirt: '#ed8a24', shorts: '#ed8a24', socks: '#ed8a24' },
+        { name: 'Lechia Gdańsk', short: 'LECHIA', shirt: '#f1f0e8', shorts: '#1c8b55', socks: '#f1f0e8' },
+        { name: 'Arka Gdynia', short: 'ARKA', shirt: '#f3eadd', shorts: '#1e5e9a', socks: '#f3eadd' }
+      ]
+    },
+    pierwsza: {
+      name: 'Betclic 1 Liga',
+      shortName: '1 LIGA',
+      teams: [
+        { name: 'Wisła Płock', short: 'WISŁA PŁ.', shirt: '#23518d', shorts: '#23518d', socks: '#23518d' },
+        { name: 'Polonia Warszawa', short: 'POLONIA', shirt: '#c91d2e', shorts: '#1f1f24', socks: '#c91d2e' },
+        { name: 'Polonia Bytom', short: 'BYTOM', shirt: '#e52631', shorts: '#2454a4', socks: '#e52631' },
+        { name: 'GKS Tychy', short: 'TYCHY', shirt: '#1d7a45', shorts: '#1d1d25', socks: '#1d7a45' },
+        { name: 'Chrobry Głogów', short: 'CHROBRY', shirt: '#ed7f28', shorts: '#ed7f28', socks: '#ed7f28' },
+        { name: 'Górnik Łęczna', short: 'ŁĘCZNA', shirt: '#1f9a68', shorts: '#1f9a68', socks: '#1f9a68' },
+        { name: 'ŁKS Łódź', short: 'ŁKS', shirt: '#d52d36', shorts: '#f2eee6', socks: '#d52d36' },
+        { name: 'Stal Rzeszów', short: 'STAL RZ.', shirt: '#e9ebef', shorts: '#2f65a8', socks: '#e9ebef' },
+        { name: 'Stal Mielec', short: 'STAL M.', shirt: '#f0eee5', shorts: '#2b66a8', socks: '#f0eee5' },
+        { name: 'Odra Opole', short: 'ODRA', shirt: '#d72f35', shorts: '#d72f35', socks: '#d72f35' },
+        { name: 'Ruch Chorzów', short: 'RUCH', shirt: '#245b9f', shorts: '#245b9f', socks: '#245b9f' },
+        { name: 'Znicz Pruszków', short: 'ZNICZ', shirt: '#e9c42c', shorts: '#d72d38', socks: '#e9c42c' },
+        { name: 'Miedź Legnica', short: 'MIEDŹ', shirt: '#2788bd', shorts: '#2788bd', socks: '#2788bd' },
+        { name: 'Wisła Kraków', short: 'WISŁA K.', shirt: '#d82b3a', shorts: '#d82b3a', socks: '#d82b3a' },
+        { name: 'Pogoń Grodzisk M.', short: 'POGOŃ GM', shirt: '#cf2a37', shorts: '#1e5e46', socks: '#cf2a37' },
+        { name: 'KKS 1925 Kalisz', short: 'KALISZ', shirt: '#1a4e92', shorts: '#1a4e92', socks: '#1a4e92' },
+        { name: 'Resovia', short: 'RESOVIA', shirt: '#cf1f2d', shorts: '#f1f1ea', socks: '#cf1f2d' },
+        { name: 'Puszcza Niepołomice', short: 'PUSZCZA', shirt: '#e7c33a', shorts: '#2a4f87', socks: '#e7c33a' }
+      ]
+    }
+  };
+
+  let activeLeague = 'ekstraklasa';
+  let teams = leagues[activeLeague].teams;
+;
 
   let selectedTeam = 0;
   let awayTeam = 1;
@@ -243,28 +277,49 @@
   const homeName = document.querySelector('#homeName');
   const awayName = document.querySelector('#awayName');
 
-  const leagueRows = teams.map(team => ({ name: team.name, points: 0, played: 0, won: 0, drawn: 0, lost: 0, gf: 0, ga: 0 }));
-
-  // Full double round-robin: 18 teams, 34 rounds and 306 fixtures.
-  const calendar = [];
-  const circle = teams.map((_, i) => i);
-  for (let round = 0; round < 17; round++) {
-    const fixtures = [];
-    for (let i = 0; i < 9; i++) {
-      let home = circle[i];
-      let away = circle[17 - i];
-      if (round % 2 === 1) [home, away] = [away, home];
-      fixtures.push([home, away]);
-    }
-    calendar.push(fixtures);
-    circle.splice(1, 0, circle.pop());
-  }
-  for (let round = 0; round < 17; round++) {
-    calendar.push(calendar[round].map(([home, away]) => [away, home]));
-  }
-  const fixtureResults = new Map();
+  const leagueStates = {};
+  let leagueRows = [];
+  let calendar = [];
+  let fixtureResults = new Map();
   let currentRound = 0;
   let currentFixture = 0;
+
+  function buildLeagueState(key) {
+    if (!leagueStates[key]) {
+      const list = leagues[key].teams;
+      const rows = list.map(team => ({ name: team.name, points: 0, played: 0, won: 0, drawn: 0, lost: 0, gf: 0, ga: 0 }));
+      const schedule = [];
+      const circle = list.map((_, i) => i);
+      for (let round = 0; round < 17; round++) {
+        const fixtures = [];
+        for (let i = 0; i < 9; i++) {
+          let home = circle[i], away = circle[17 - i];
+          if (round % 2 === 1) [home, away] = [away, home];
+          fixtures.push([home, away]);
+        }
+        schedule.push(fixtures);
+        circle.splice(1, 0, circle.pop());
+      }
+      for (let round = 0; round < 17; round++) schedule.push(schedule[round].map(([home, away]) => [away, home]));
+      leagueStates[key] = { rows, schedule, results: new Map(), selectedTeam: 0, awayTeam: 1, currentRound: 0, currentFixture: 0 };
+    }
+    return leagueStates[key];
+  }
+
+  function loadLeague(key) {
+    activeLeague = key;
+    teams = leagues[key].teams;
+    const stateData = buildLeagueState(key);
+    selectedTeam = stateData.selectedTeam;
+    awayTeam = stateData.awayTeam;
+    leagueRows = stateData.rows;
+    calendar = stateData.schedule;
+    fixtureResults = stateData.results;
+    currentRound = stateData.currentRound;
+    currentFixture = stateData.currentFixture;
+  }
+
+  loadLeague(activeLeague);
 
   const calendarGrid = document.querySelector('#calendarGrid');
   function fixtureKey(round, fixture) { return `${round}-${fixture}`; }
@@ -304,6 +359,7 @@
     awayTeam = pair[0] === selectedTeam ? pair[1] : pair[0];
     applyTeamSelection();
     renderCalendar();
+    const stateData = buildLeagueState(activeLeague); stateData.awayTeam = awayTeam; stateData.currentRound = round; stateData.currentFixture = fixture;
   }
 
   function findNextFixture() {
@@ -335,12 +391,13 @@
     }
   }
 
-  teamGrid.innerHTML = teams.map((team, i) =>
-    `<button class="team ${i === selectedTeam ? 'selected' : ''}" data-team="${i}"><span class="strip" style="background:${team.shirt}"></span><strong>${team.name}</strong><span>${team.short}</span></button>`
-  ).join('');
+  function renderTeamGrid() {
+    teamGrid.innerHTML = teams.map((team, i) =>
+      `<button class="team ${i === selectedTeam ? 'selected' : ''}" data-team="${i}"><span class="strip" style="background:${team.shirt}"></span><strong>${team.name}</strong><span>${team.short}</span><small>11 zawodników</small></button>`
+    ).join('');
+  }
 
-  leagueTable.innerHTML = '<thead><tr><th>#</th><th>Drużyna</th><th>PKT</th></tr></thead><tbody>' +
-    leagueRows.map((row, i) => `<tr><td>${i + 1}</td><td>${row[0]}</td><td>${row[1]}</td></tr>`).join('') + '</tbody>';
+  renderTeamGrid();
 
   teamGrid.addEventListener('click', e => {
     const button = e.target.closest('[data-team]');
@@ -348,6 +405,7 @@
     selectedTeam = Number(button.dataset.team);
     teamGrid.querySelectorAll('.team').forEach(b => b.classList.remove('selected'));
     button.classList.add('selected');
+    buildLeagueState(activeLeague).selectedTeam = selectedTeam;
     for (let round = 0; round < calendar.length; round++) {
       const fixtureIndex = calendar[round].findIndex(([home, away]) => home === selectedTeam || away === selectedTeam);
       if (fixtureIndex >= 0) {
@@ -366,8 +424,33 @@
     selectFixture(Number(button.dataset.round), Number(button.dataset.fixture));
   });
 
+  const menuScroll = document.querySelector('#menuScroll');
+  document.querySelector('#scrollUp')?.addEventListener('click', () => menuScroll?.scrollBy({ top: -300, behavior: 'smooth' }));
+  document.querySelector('#scrollDown')?.addEventListener('click', () => menuScroll?.scrollBy({ top: 300, behavior: 'smooth' }));
+  menuScroll?.addEventListener('wheel', e => { e.preventDefault(); menuScroll.scrollTop += e.deltaY; }, { passive: false });
+
   refreshLeagueTable();
   renderCalendar();
+
+  const leagueSwitcher = document.querySelector('#leagueSwitcher');
+  if (leagueSwitcher) {
+    leagueSwitcher.addEventListener('click', e => {
+      const button = e.target.closest('[data-league]');
+      if (!button) return;
+      const previous = buildLeagueState(activeLeague);
+      previous.selectedTeam = selectedTeam; previous.awayTeam = awayTeam;
+      previous.currentRound = currentRound; previous.currentFixture = currentFixture;
+      loadLeague(button.dataset.league);
+      leagueSwitcher.querySelectorAll('button').forEach(b => b.classList.toggle('active', b === button));
+      document.querySelector('.brand h1').textContent = leagues[activeLeague].name;
+      renderTeamGrid();
+      applyTeamSelection();
+      refreshLeagueTable();
+      renderCalendar();
+      const info = document.querySelector('#leagueInfo');
+      if (info) info.textContent = `${teams.length} klubów · 34 kolejki · 306 spotkań`;
+    });
+  }
 
   document.querySelector('#leagueBtn').addEventListener('click', () => {
     document.querySelector('.league-panel').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
