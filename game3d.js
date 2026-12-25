@@ -142,11 +142,12 @@
 
   // Procedural, fully 3D footballer rigs: shirt, shorts, socks, boots, head, arms and animated legs.
   const shared = {
-    body: new THREE.CapsuleGeometry(0.32, 0.48, 4, 8),
-    shorts: new THREE.CylinderGeometry(0.29, 0.31, 0.34, 10),
-    head: new THREE.SphereGeometry(0.22, 12, 10),
-    limb: new THREE.CapsuleGeometry(0.105, 0.42, 3, 7),
-    boot: new THREE.SphereGeometry(0.14, 8, 6)
+    body: new THREE.CapsuleGeometry(0.34, 0.62, 8, 12),
+    shorts: new THREE.CylinderGeometry(0.31, 0.34, 0.38, 12),
+    head: new THREE.SphereGeometry(0.235, 16, 12),
+    limb: new THREE.CapsuleGeometry(0.12, 0.48, 6, 10),
+    boot: new THREE.CapsuleGeometry(0.13, 0.18, 5, 8),
+    nose: new THREE.ConeGeometry(0.035, 0.08, 8)
   };
   const teams = [
     { name: 'Lech Poznań', short: 'LECH', shirt: '#0752c8', shorts: '#102e65', socks: '#e9f4ff' },
