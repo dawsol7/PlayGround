@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <meta name="theme-color" content="#101a1d" />
+  <title>Kraków Tram Driver</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main id="game" aria-label="Kraków tram driving game">
+    <canvas id="scene"></canvas>
+    <div class="vignette"></div>
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Krakow Tram Driver"><span class="brand-mark">K</span><span>KRAKÓW<span class="brand-sub">TRAM DRIVER</span></span></a>
+      <div class="service-pill"><i></i><span>SERVICE 08:42</span><b>LINE 4</b></div>
+      <button id="map-toggle" class="icon-button" aria-label="Toggle route map">⌖</button>
+    </header>
+    <section class="destination-card glass">
+      <div class="eyebrow"><span class="live-dot"></span> NEXT STOP <span id="stop-number">01 / 06</span></div>
+      <h1 id="stop-name">Teatr Słowackiego</h1>
+      <div class="destination-foot"><span id="stop-distance">0 m</span><span class="separator">/</span><span id="stop-status">STOP REQUESTED</span></div>
+    </section>
+    <section class="speed-card glass">
+      <div class="speed-value"><span id="speed">0</span><small>km/h</small></div>
+      <div class="speed-label">SPEED</div>
+      <div class="speed-track"><i id="speed-fill"></i><span></span><span></span><span></span></div>
+      <div class="speed-limit"><span>0</span><span>70</span></div>
+    </section>
+    <section class="line-card glass">
+      <div class="line-head"><span>ROUTE</span><span>DWORZEC GŁÓWNY → BRONOWICE</span></div>
+      <div class="route-track"><div class="route-progress" id="route-progress"></div><div class="route-stations" id="route-stations"></div></div>
+      <div class="route-labels"><span>Dworzec Główny</span><span>Bronowice</span></div>
+    </section>
+    <section class="status-card glass">
+      <div class="status-icon">⚡</div><div><span class="status-title" id="drive-state">READY TO DEPART</span><span class="status-sub" id="drive-hint">Release the brake and apply power</span></div>
+      <div class="status-divider"></div><div class="power-readout"><span>POWER</span><b id="power-read">0%</b></div>
+    </section>
+    <div class="weather"><span class="sun-icon">☀</span><span>19°</span><i></i><span>KRAKÓW, POLAND</span></div>
+    <div class="crosshair"><i></i></div>
+    <div class="map-overlay glass" id="map-overlay">
+      <div class="map-title"><div><span class="eyebrow">LIVE NETWORK</span><h2>Kraków · Line 4</h2></div><button id="map-close" class="icon-button">×</button></div>
+      <div class="map-graphic"><svg viewBox="0 0 360 245" role="img" aria-label="Line 4 tram route through central Krakow"><path class="map-street" d="M0 39h360M0 94h360M0 151h360M0 207h360M48 0v245M113 0v245M185 0v245M257 0v245M322 0v245"/><path class="map-route-base" d="M24 195 74 169 105 145 139 118 174 104 202 86 237 72 268 53 329 35"/><path class="map-route" id="map-route" d="M24 195 74 169 105 145 139 118 174 104 202 86 237 72 268 53 329 35"/><g id="map-points"></g></svg></div>
+      <div class="map-current"><span class="map-dot"></span><span id="map-current-label">Tram 408 · Dworzec Główny</span><span id="map-clock">08:42</span></div>
+      <p class="map-note">Your route follows the real Line 4 corridor through the historic centre.</p>
+    </div>
+    <div class="toast" id="toast"></div>
+    <div class="controls-hint"><kbd>W</kbd><kbd>S</kbd> DRIVE <span>·</span><kbd>E</kbd> DOORS <span>·</span><kbd>C</kbd> CAMERA</div>
+    <div class="mobile-controls">
+      <button id="brake-touch" class="touch-control brake-touch">BRAKE</button>
+      <button id="door-touch" class="touch-control door-touch">DOORS <span>↔</span></button>
+      <button id="throttle-touch" class="touch-control throttle-touch">POWER <span>▲</span></button>
+    </div>
+    <div class="stop-banner" id="stop-banner"><span>◉</span><div><b>STOP COMPLETE</b><small>Doors closed · Ready to depart</small></div></div>
+    <div id="loading"><div class="loader-mark">K</div><span>BUILDING KRAKÓW...</span></div>
+  </main>
+  <script type="module" src="game.js"></script>
+</body>
+</html>
