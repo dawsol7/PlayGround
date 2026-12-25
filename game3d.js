@@ -148,24 +148,47 @@
     limb: new THREE.CapsuleGeometry(0.105, 0.42, 3, 7),
     boot: new THREE.SphereGeometry(0.14, 8, 6)
   };
-  const teamMaterials = [
-    { shirt: mat('#0752c8', 0.55), trim: mat('#e9f4ff', 0.6), shorts: mat('#102e65'), socks: mat('#e9f4ff'), skin: mat('#d8a77d'), boot: mat('#202228', 0.5) },
-    { shirt: mat('#c52d37', 0.55), trim: mat('#f5e8dd', 0.6), shorts: mat('#252b3a'), socks: mat('#c52d37'), skin: mat('#c99370'), boot: mat('#202228', 0.5) }
+  const teams = [
+    { name: 'Lech Poznań', short: 'LECH', shirt: '#0752c8', shorts: '#102e65', socks: '#e9f4ff' },
+    { name: 'Legia Warszawa', short: 'LEGIA', shirt: '#c52d37', shorts: '#252b3a', socks: '#c52d37' },
+    { name: 'Raków Częstochowa', short: 'RAKÓW', shirt: '#c91d35', shorts: '#c91d35', socks: '#c91d35' },
+    { name: 'Jagiellonia Białystok', short: 'JAGIELLONIA', shirt: '#d9b53a', shorts: '#b51f25', socks: '#d9b53a' },
+    { name: 'Cracovia', short: 'CRACOVIA', shirt: '#c51d2d', shorts: '#f1eee5', socks: '#c51d2d' },
+    { name: 'Widzew Łódź', short: 'WIDZEW', shirt: '#d42b2b', shorts: '#d42b2b', socks: '#d42b2b' },
+    { name: 'Górnik Zabrze', short: 'GÓRNIK', shirt: '#d9dddf', shorts: '#1d2a32', socks: '#d9dddf' },
+    { name: 'Pogoń Szczecin', short: 'POGOŃ', shirt: '#184d8f', shorts: '#7e1831', socks: '#184d8f' },
+    { name: 'Śląsk Wrocław', short: 'ŚLĄSK', shirt: '#176a3d', shorts: '#176a3d', socks: '#176a3d' },
+    { name: 'Piast Gliwice', short: 'PIAST', shirt: '#244e96', shorts: '#244e96', socks: '#244e96' },
+    { name: 'Motor Lublin', short: 'MOTOR', shirt: '#d7b340', shorts: '#f5eee1', socks: '#d7b340' },
+    { name: 'Radomiak Radom', short: 'RADOMIAK', shirt: '#1e8f63', shorts: '#1e8f63', socks: '#1e8f63' },
+    { name: 'Korona Kielce', short: 'KORONA', shirt: '#d6a532', shorts: '#7f1f25', socks: '#d6a532' },
+    { name: 'Zagłębie Lubin', short: 'ZAGŁĘBIE', shirt: '#d64b32', shorts: '#f1f1ea', socks: '#d64b32' },
+    { name: 'GKS Katowice', short: 'GKS', shirt: '#d9bf36', shorts: '#1b5e36', socks: '#d9bf36' },
+    { name: 'Bruk-Bet Termalica', short: 'TERMALICA', shirt: '#ed8a24', shorts: '#ed8a24', socks: '#ed8a24' },
+    { name: 'Lechia Gdańsk', short: 'LECHIA', shirt: '#f1f0e8', shorts: '#1c8b55', socks: '#f1f0e8' },
+    { name: 'Wisła Płock', short: 'WISŁA', shirt: '#f1f1ea', shorts: '#23518d', socks: '#23518d' }
   ];
+
+  let selectedTeam = 0;
+  let awayTeam = 1;
+  const teamMaterials = teams.map(t => ({
+    shirt: mat(t.shirt, 0.55), trim: mat('#e9f4ff', 0.6),
+    shorts: mat(t.shorts), socks: mat(t.socks), skin: mat('#d8a77d'), boot: mat('#202228', 0.5)
+  }));
   function buildPlayer(team, x, z, controlled = false) {
     const group = new THREE.Group(); scene.add(group);
     const m = teamMaterials[team];
-    const torso = new THREE.Mesh(shared.body, m.shirt); torso.position.y = 1.28; torso.castShadow = true; group.add(torso);
+    const torso = new THREE.Mesh(shared.body, m.shirt); torso.userData.kitPart = 'shirt'; torso.position.y = 1.28; torso.castShadow = true; group.add(torso);
     const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.11, 0.15, 8), m.skin); neck.position.y = 1.8; group.add(neck);
     const head = new THREE.Mesh(shared.head, m.skin); head.position.y = 2.0; head.castShadow = true; group.add(head);
     const hair = new THREE.Mesh(new THREE.SphereGeometry(0.222, 10, 7, 0, Math.PI * 2, 0, Math.PI * 0.46), mat('#30241f'));
     hair.position.y = 2.03; group.add(hair);
-    const shorts = new THREE.Mesh(shared.shorts, m.shorts); shorts.position.y = 0.83; shorts.castShadow = true; group.add(shorts);
+    const shorts = new THREE.Mesh(shared.shorts, m.shorts); shorts.userData.kitPart = 'shorts'; shorts.position.y = 0.83; shorts.castShadow = true; group.add(shorts);
     const legs = [];
     for (const s of [-1, 1]) {
       const leg = new THREE.Group(); leg.position.set(s * 0.16, 0.72, 0); group.add(leg);
       const thigh = new THREE.Mesh(shared.limb, m.shorts); thigh.position.y = -0.22; thigh.castShadow = true; leg.add(thigh);
-      const sock = new THREE.Mesh(shared.limb, m.socks); sock.scale.set(0.82, 0.72, 0.82); sock.position.y = -0.57; sock.castShadow = true; leg.add(sock);
+      const sock = new THREE.Mesh(shared.limb, m.socks); sock.userData.kitPart = 'socks'; sock.scale.set(0.82, 0.72, 0.82); sock.position.y = -0.57; sock.castShadow = true; leg.add(sock);
       const boot = new THREE.Mesh(shared.boot, m.boot); boot.scale.set(0.78, 0.6, 1.25); boot.position.set(0, -0.9, -0.04); leg.add(boot);
       legs.push(leg);
       const arm = new THREE.Mesh(shared.limb, m.shirt); arm.position.set(s * 0.39, 1.31, 0); arm.rotation.z = s * -0.2; arm.castShadow = true; group.add(arm);
@@ -178,11 +201,16 @@
     group.position.set(x, 0, z);
     return { team, group, legs, x, z, vx: 0, vz: 0, controlled, run: 0, radius: 0.55, homeX: x, homeZ: z };
   }
-  const players = [buildPlayer(0, -17, 0, true)];
-  const formations = [[-25, -20], [-29, 20], [-5, -22], [-8, 22]];
-  formations.forEach(([x, z]) => players.push(buildPlayer(0, x, z)));
-  const opponents = [[15, 0], [24, -20], [25, 20], [39, -12], [40, 12]];
-  opponents.forEach(([x, z]) => players.push(buildPlayer(1, x, z)));
+  const homeFormation = [
+    [-43, 0, true], [-31, -21], [-31, 21], [-18, -10], [-18, 10], [-25, 0],
+    [-7, -23], [-7, 23], [3, -10], [3, 10], [-2, 0]
+  ];
+  const awayFormation = [
+    [43, 0], [31, -21], [31, 21], [18, -10], [18, 10], [25, 0],
+    [7, -23], [7, 23], [-3, -10], [-3, 10], [2, 0]
+  ];
+  const players = homeFormation.map(([x, z, controlled]) => buildPlayer(0, x, z, !!controlled));
+  awayFormation.forEach(([x, z]) => players.push(buildPlayer(1, x, z)));
   const human = players[0];
 
   // A regulation-sized ball, with raised dark panels so it reads clearly as a 3D football.
@@ -208,6 +236,53 @@
     const lamp = new THREE.Mesh(new THREE.BoxGeometry(3.5, 0.35, 1.2), mat('#fff4cf', 0.25, { emissive: '#ffe7a3', emissiveIntensity: 1.3 }));
     lamp.position.set(x, 21.1, z); scene.add(lamp);
   }
+
+  const teamGrid = document.querySelector('#teamGrid');
+  const leagueTable = document.querySelector('#leagueTable');
+  const homeName = document.querySelector('#homeName');
+  const awayName = document.querySelector('#awayName');
+
+  const leagueRows = [
+    ['Lech Poznań', 58], ['Legia Warszawa', 55], ['Raków Częstochowa', 52], ['Jagiellonia Białystok', 50],
+    ['Pogoń Szczecin', 46], ['Widzew Łódź', 43], ['Cracovia', 40], ['Górnik Zabrze', 38],
+    ['Śląsk Wrocław', 36], ['Piast Gliwice', 34], ['Motor Lublin', 32], ['Radomiak Radom', 30],
+    ['Korona Kielce', 28], ['Zagłębie Lubin', 26], ['GKS Katowice', 24], ['Bruk-Bet Termalica', 22],
+    ['Lechia Gdańsk', 20], ['Wisła Płock', 18]
+  ];
+
+  function applyTeamSelection() {
+    while (awayTeam === selectedTeam) awayTeam = (awayTeam + 1) % teams.length;
+    homeName.textContent = teams[selectedTeam].short;
+    awayName.textContent = teams[awayTeam].short;
+    for (const p of players) {
+      const teamIndex = p.team === 0 ? selectedTeam : awayTeam;
+      const kit = teams[teamIndex];
+      p.group.traverse(o => {
+        if (!o.isMesh) return;
+        if (o.userData.kitPart) o.material.color.set(o.userData.kitPart === 'shirt' ? kit.shirt : o.userData.kitPart === 'shorts' ? kit.shorts : kit.socks);
+      });
+    }
+  }
+
+  teamGrid.innerHTML = teams.map((team, i) =>
+    `<button class="team ${i === selectedTeam ? 'selected' : ''}" data-team="${i}"><span class="strip" style="background:${team.shirt}"></span><strong>${team.name}</strong><span>${team.short}</span></button>`
+  ).join('');
+
+  leagueTable.innerHTML = '<thead><tr><th>#</th><th>Drużyna</th><th>PKT</th></tr></thead><tbody>' +
+    leagueRows.map((row, i) => `<tr><td>${i + 1}</td><td>${row[0]}</td><td>${row[1]}</td></tr>`).join('') + '</tbody>';
+
+  teamGrid.addEventListener('click', e => {
+    const button = e.target.closest('[data-team]');
+    if (!button) return;
+    selectedTeam = Number(button.dataset.team);
+    teamGrid.querySelectorAll('.team').forEach(b => b.classList.remove('selected'));
+    button.classList.add('selected');
+    applyTeamSelection();
+  });
+
+  document.querySelector('#leagueBtn').addEventListener('click', () => {
+    document.querySelector('.league-panel').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  });
 
   const keys = {};
   let joyX = 0, joyY = 0, joyId = null;
@@ -240,6 +315,13 @@
     menu.classList.add('hidden');
     state.started = true;
     resetPositions();
+  });
+
+  addEventListener('keydown', e => {
+    if (e.key === 'Escape') {
+      menu.classList.toggle('hidden');
+      if (!menu.classList.contains('hidden')) state.started = false;
+    }
   });
   document.querySelector('#shoot').addEventListener('pointerdown', e => { e.preventDefault(); shoot(); });
   document.querySelector('#pass').addEventListener('pointerdown', e => { e.preventDefault(); pass(); });
@@ -314,11 +396,15 @@
         p.vx = THREE.MathUtils.clamp(spacingX - p.group.position.x, -4, 4);
         p.vz = THREE.MathUtils.clamp(spacingZ - p.group.position.z, -4, 4);
       } else {
-        const targetX = state.x, targetZ = state.z;
+        const closest = p === players[11] || p === players[12]
+          ? 0.72
+          : 1;
+        const targetX = state.x + (p.homeX - state.x) * 0.08;
+        const targetZ = state.z + (p.homeZ - state.z) * 0.18;
         let tx = targetX - p.group.position.x, tz = targetZ - p.group.position.z;
         const len = Math.hypot(tx, tz) || 1;
-        p.vx = tx / len * (p === players[5] ? 8.4 : 6.4);
-        p.vz = tz / len * (p === players[5] ? 8.4 : 6.4);
+        p.vx = tx / len * 6.4 * closest;
+        p.vz = tz / len * 6.4 * closest;
       }
       p.group.position.x += p.vx * dt;
       p.group.position.z += p.vz * dt;
@@ -326,6 +412,20 @@
       p.group.position.z = THREE.MathUtils.clamp(p.group.position.z, -32.7, 32.7);
       if (Math.hypot(p.vx, p.vz) > 0.2) p.group.rotation.y = Math.atan2(p.vx, p.vz);
       p.run += dt * 7;
+    }
+
+    for (let i = 0; i < players.length; i++) {
+      for (let j = i + 1; j < players.length; j++) {
+        const a = players[i].group.position, b = players[j].group.position;
+        const dx = b.x - a.x, dz = b.z - a.z;
+        const dist = Math.hypot(dx, dz);
+        if (dist > 0.01 && dist < 1.05) {
+          const nx = dx / dist, nz = dz / dist;
+          const push = (1.05 - dist) * 0.5;
+          a.x -= nx * push * 0.5; a.z -= nz * push * 0.5;
+          b.x += nx * push * 0.5; b.z += nz * push * 0.5;
+        }
+      }
     }
 
     for (const p of players) {
@@ -383,11 +483,16 @@
     ball.rotation.x += state.vz * dt * 0.45;
     ball.rotation.z -= state.vx * dt * 0.45;
 
-    const targetX = THREE.MathUtils.clamp(human.group.position.x * 0.32, -15, 15);
-    const targetZ = THREE.MathUtils.clamp(human.group.position.z * 0.18, -8, 8);
-    const desired = new THREE.Vector3(targetX, 44, 76 + targetZ);
-    camera.position.lerp(desired, 1 - Math.pow(0.03, dt));
-    camera.lookAt(targetX * 0.55, 0.5, targetZ - 8);
+    const portrait = innerHeight > innerWidth;
+    const targetX = THREE.MathUtils.clamp(human.group.position.x * 0.12, -8, 8);
+    const targetZ = THREE.MathUtils.clamp(human.group.position.z * 0.10, -5, 5);
+    const desired = portrait
+      ? new THREE.Vector3(targetX, 112, 112 + targetZ)
+      : new THREE.Vector3(targetX, 88, 118 + targetZ);
+    camera.fov = portrait ? 38 : 44;
+    camera.updateProjectionMatrix();
+    camera.position.lerp(desired, 1 - Math.pow(0.025, dt));
+    camera.lookAt(targetX * 0.25, 0, targetZ);
 
     renderer.render(scene, camera);
     requestAnimationFrame(frame);
